@@ -14,18 +14,6 @@ jhbr
 
 CSS=: 0 : 0
 #action{<PS_FONTCODE>} 
-
-select,
-::picker(select) {
-  appearance: base-select;
-}
-
-option {
-  padding: 4px 8px;
-  color: red;
-  min-height: unset;
-}
-
 )
 
 populate=: 3 : 0
