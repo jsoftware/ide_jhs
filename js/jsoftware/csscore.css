@@ -98,6 +98,11 @@ input[type=text],input[type=password]{ margin: 2px;padding:2px;border: 1px solid
  .jmenuitem   {height:2em;}
 }
 
+/* select base-select - firefox as of dec2027 does not support by default */
+select,::picker(select) {appearance: base-select;}
+option {padding: 4px 8px;min-height: unset;}
+
+
 /* splitter */
 .jhpane  {flex:auto;height:100px;width:100%;}
 .jhpanecol{flex:auto;height:100%;width:100%;overflow:hidden;min-width:0;}
