@@ -38,8 +38,14 @@ INC_chartjs=: 0 : 0
 
 INC_splitter=: 0 : 0
 ~addons/ide/jhs/js/splitter/styles.min.css
+~addons/ide/jhs/js/splitter/index.js
+)
+
+xxxINC_splitter=: 0 : 0
+~addons/ide/jhs/js/splitter/styles.min.css
 ~addons/ide/jhs/js/jsoftware/jsplitter.js
 )
+
 
 NB. extra html - e.g. <script .... src=...> - included after CSS and before JSCORE,JS
 HEXTRA=: '' 
@@ -258,7 +264,8 @@ Cache-Control: no-cache
 <!DOCTYPE html>
 <html>
 <head>
-<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
 <title><TITLE></title>
 <CSS>
 <HEXTRA>
@@ -277,6 +284,7 @@ Connection: close
 <html>
 <head>
 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
 <title><TITLE></title>
 )
 
@@ -399,6 +407,10 @@ try.
  t=. LF,}.' ',,".y NB. need lit list
 catch.
  t=. 'HBS error: locale: ',(>coname''),' line: ',y,LF,13!:12''
+ if. 0=nc<'hbserrors_jhs_' do.
+  if. Num_j_ e.~ {.;coname'' do. a=. (;{.copath coname'') else. a=. ;coname'' end.
+  hbserrors_jhs_=: hbserrors_jhs_,<a,': ',t
+ end.
  t=. t,hbserror rplc '<CLASS>';getclass''
  t=.'<div>',(jhfroma t),'</div>'
 end.
@@ -465,13 +477,10 @@ JASEP=: 1{a. NB. delimit substrings in ajax response
 jgetfile=: 3 : '(>:y i: PS)}.y=.jshortname y'
 jgetpath=: 3 : '(>:y i: PS){.y=.jshortname y'
 
-NB.* jnv*jnv 1 - toggle display of event name/value pairs
-jnv=: 3 : 'NVDEBUG=:y' NB. toggle event name/value display
-
 NB. build html response from page globals CSS JS HBS
 NB. CSS or JS undefined allowed
 NB.* jhr*title jhr names;values - names to replace with values
-NB.* *send html response built from HBS CSS JS names values
+NB. *send html response built from HBS CSS JS names values
 jhr=: 4 : 0
 if. _1=nc<'JS'  do. JS=:'' end.
 if. _1=nc<'CSS' do. CSS=:'' end.
@@ -484,16 +493,10 @@ htmlresponse tmpl hrplc 'TITLE CSS HEXTRA JS BODY';(TIPX,x);(css CSS);HEXTRA;(ge
 )
 
 NB.* jhrx*title jhrx (getcss'...'),(getjs'...'),getbody'...'
-NB.* *send html response built from INCLUDE, CSS, JS, HBS
+NB. *send html response built from INCLUDE, CSS, JS, HBS
 jhrx=: 4 : 0
 JTITLE=: x
 htmlresponse (hrxtemplate hrplc 'TITLE';(TIPX,x)),y
-)
-
-NB.* jhrpage*title jhrpage (getcss'...'),(getjs'...'),getbody'...'
-NB.* *page response to a get
-jhrpage=: 4 : 0
-(hrxtemplate hrplc 'TITLE';(TIPX,x)),y
 )
 
 getincs=: 3 : 0
@@ -558,32 +561,10 @@ t=. boxopen y
 jwdbuffer=: '' NB. empty in jhs - buffer of cmds for jhrcmds
 
 NB.* jwd* jwd cmds - y is 0 or more strings that are jhrcmds cmds
-NB.* *add y cmds to jwdbuffer in locale
+NB. *add y cmds to jwdbuffer in locale
 jwd=: 3 : 'jwdbuffer=: jwdbuffer,boxopen y'
 
-NB.* jhrcmds*jhrcmds cmds - 0 or more boxed cmds
-NB.* *y cmds are added to jwdbuffer and all cmds are then run
-NB.* *jwdbuffer is cleared
-NB.* *run in event handler to return cmds to javascript
-NB.* *set id *value     - html elements (e.g. jhtext) with value
-NB.* *id can be id of jhrad or jhchk
-NB.* *set id *innerHTML - html elements with HTML (e.g. jhspan)
-NB.* *css *css          - set new extra CSS
-NB.* *other cmds need to be documented here
-jhrcmds=: 3 : 0
-if. jsdata-:'"uninitialized"' do.
- jsdata=: jsencode jcmds y
-else. 
- jwdlast=: jwd y
- jwdbuffer=: ''
- jhrajax ({.a.),jsajaxdata=: jsencode jcmds jwdlast
-end. 
-)
-
 NB.* deprecated - just use jhrcmds
-NB.* jhcmds*jhcmds - 0 or or more cmds to be run by ev_body_load
-NB.* run in ev_create/create/jev_get to pass cmds to javascript in var jsdata
-NB.* see jhrcmds 
 jhcmds=: jhrcmds
 
 NB.* jhrjson*jhrjson - 0 or more boxed name/value pairs

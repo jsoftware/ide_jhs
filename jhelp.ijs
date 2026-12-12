@@ -3,7 +3,7 @@ coinsert'jhs'
 
 HBS=: 0 : 0
 jhclose'all jhshelp results'
-jhflex 'help'jhdiv walkhelp_jijx_''
+jhflex 'help'jhdiv walkhelp''
 )
 
 CSS=: 0 : 0

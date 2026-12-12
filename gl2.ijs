@@ -25,7 +25,6 @@ NB. gl2 covers for jsc...
 coclass 'jgl2'
 
 gl2log=: 3 : 0
-NB. decho y;(;coname'');JHSCANVAS
 i.0 0
 )
 
@@ -203,7 +202,7 @@ require'~addons/graphics/color/hues.ijs'
 NB. jsx
 
 NB. jsc... commands that map directly to canvas commands and asserts
-NB. changes  here must be reflected in widget/jhjcanvase.js
+NB. changes  here must be reflected in widget/jhjcanvas.js
 t=. <;._2 [ 0 : 0
 fillStyle     0<#
 strokeStyle   0<#

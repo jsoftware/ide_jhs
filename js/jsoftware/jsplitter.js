@@ -55,7 +55,7 @@ var mover = function (separator, horizontal) {
         return function (movement) {
             var pane1Size = Math.round(Math.min(Math.max(pane1InitialSize_1 + movement, pane1MinSize_1), pane1MaxSize_1));
 
-            moverfix(pane1,pane2); // ebi fix
+            moverfixw(pane1,pane2); // ebi fix
 
             pane1.style.width = pane1Size + "px";
             pane2.style.width = totalSize_1 - pane1Size + "px";
@@ -70,7 +70,7 @@ var mover = function (separator, horizontal) {
         return function (movement) {
             var pane1Size = Math.round(Math.min(Math.max(pane1InitialSize_2 + movement, pane1MinSize_2), pane1MaxSize_2));
 
-            moverfix(pane1,pane2); // ebi fix
+            moverfixh(pane1,pane2); // ebi fix
 
             pane1.style.height = pane1Size + "px";
             pane2.style.height = totalSize_2 - pane1Size + "px";
@@ -80,7 +80,7 @@ var mover = function (separator, horizontal) {
     }
 };
 
-function moverfix(pane1,pane2){
+function moverfixh(pane1,pane2){
   const es= document.querySelectorAll('[role="separator"]');
   es.forEach(e => {
    let p= e.previousElementSibling;
@@ -90,3 +90,67 @@ function moverfix(pane1,pane2){
   var q= es[es.length-1].nextElementSibling;
   if(q!=pane1 && q!=pane2) {q.style.height= q.offsetHeight+'px';}
 }
+
+
+function moverfixw(pane1,pane2){
+  const es= document.querySelectorAll('[role="separator"]');
+  es.forEach(e => {
+   let p= e.previousElementSibling;
+    if(p!=pane1 && p!=pane2) {p.style.height= p.offsetHeight+'px';}
+  });
+
+  var q= es[es.length-1].nextElementSibling;
+  if(q!=pane1 && q!=pane2) {q.style.height= q.offsetHeight+'px';}
+}
+
+function moverfixh(pane1,pane2){return;}
+function moverfixw(pane1,pane2){return;}
+
+/*
+//ebi 
+function moverfixh(pane1,pane2){
+  const es= document.querySelectorAll("div");
+  es.forEach(e => {
+    if(e!=pane1 && e!=pane2) {e.style.height= e.offsetHeight+'px';}
+  });
+}
+
+function moverfixw(pane1,pane2){
+  const es= document.querySelectorAll("div");
+  es.forEach(e => {
+    if(e!=pane1 && e!=pane2) {e.style.width= e.offsetWidth+'px';}
+  });
+}
+
+
+// fix other pane heights
+function moverfixh(pane1,pane2){
+var p,q;
+p= pane1.previousElementSibling;
+while(p!=null && p.getAttribute("role")==="separator"){
+  p= p.previousElementSibling;
+  p.style.height= p.offsetHeight+'px'; // adjust pane
+}
+
+p= pane2.nextElementSibling;
+while(p!=null && p.getAttribute("role")==="separator"){
+  p= p.nextElementSibling; 
+  p.style.height= p.offsetHeight+'px'; // adjust pane
+}
+}
+
+// fix other pane widths
+function moverfixw(pane1,pane2){
+let p= pane1.previousElementSibling;
+while(p!=null && p.getAttribute("role")==="separator"){
+  p= p.previousElementSibling;
+  p.style.width= p.offsetWidth+'px'; // adjust pane
+}
+
+p= pane2.nextElementSibling;
+while(p!=null && p.getAttribute("role")==="separator"){
+  p= p.nextElementSibling; 
+  p.style.width= p.offsetWidth+'px'; // adjust pane
+}
+}
+*/  

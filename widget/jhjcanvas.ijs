@@ -51,9 +51,14 @@ a=. (<': '),~each (<'case '),each   ":each<"0 i.#y
 ;LF,~each a,each (<'(d);break;'),~each   (<'jsc'),each y
 )
 
-findx=:'findwindowbyJWID("jcanvasplay?jlocale=<LOC>").jbyid("can").contentDocument.defaultView.doit("<CMDS>");'
 
-find=: 'findwindowbyJWID("jglplay?jlocale=<LOC>").jbyid("can").contentDocument.defaultView.doit("<CMDS>");'
+run=: 3 : 0
+'loc id data'=: y
+t=. 'findwindowbylocale("<LOC>").jbyid("can").contentDocument.defaultView.doit("<CMDS>");'
+jjs_jhs_ t rplc '<LOC>';(;loc);'<CMDS>';jsxarg data
+)
+
+find=: 'findwindowbyJWID("canvas?jlocale=<LOC>").jbyid("can").contentDocument.defaultView.doit("<CMDS>");'
 
 run=: 3 : 0
 'loc id data'=: y

@@ -7,11 +7,20 @@ NB. this modification to run for JHS without javascript
 coclass'jlocale'
 coinsert'jhs'
 
+NB. deprecated - new jijs is not linked to jijx
+NB. closepages etc can not touch the new page
+jhref=: 3 : 0
+'page target text'=. y
+t=. '<a href="<REF>?jpagearg=<TARGET>" target="<TARGET>" class="jhref" ><TEXT></a>'
+t hrplc 'REF TARGET TEXT';page;target;text
+)
+
 TITLE=: 'jlocale'
 
 MAXDEF=: 20000 NB. max size to display in def div
 
 fx=: 3 : 0
+echo y
 jhref 'jijs';y;y NB. (jpath y);s
 )
 
@@ -19,11 +28,12 @@ NB. y is exclude 0 or 1 - initialize all
 init=: 3 : 0
 t=. conl 0
 if. y do. t=. ('j'~:;{.each t)#t end.
-d=.   <'set locsdiv *','locs'  jhselect t;5;0
-d=. d,<'set atsdiv *','ats'   jhselect (cobinst {.t);5;0
-d=. d,<'set namesdiv *', 'names' jhselect (cobnames ({.t);0 1 2 3);5;0
+d=. ''
+d=. d,<'set locsdiv *',('locs'  jhselect t;5;0) 
+d=. d,<'set atsdiv *',('ats'   jhselect (cobinst {.t);5;0)
+d=. d,<'set namesdiv *',('names' jhselect (cobnames ({.t);0 1 2 3);5;0)
 d=. d,<'set rep *undefined'
-d=. d,<'set def *'
+d=. d,<'set def *r'
 )
 
 cobfmt=: 3 : 0
@@ -89,14 +99,8 @@ cobnames=: 3 : 0
 
 NB. runs as class STATIC instance (no object)
 NB. to run as OBJECT - define ev_create and remove jev_get 
-xev_create=: 3 : 0
-jhcmds init 0
-)
-
-jev_get=: 3 : 0
-jsdata=: '"uninitialized"' NB. set jsdata so jhrcmds will set it 
+ev_create=: 3 : 0
 jhrcmds init 0
-TITLE jhr''
 )
 
 ev_locs_change=: 3 : 0

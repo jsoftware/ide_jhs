@@ -51,40 +51,32 @@ to install base library in ~system/base9 run:
 
 zloc=: <,'z'
 
-NB. y is '' or 'name' or 'name_abc_' or 'name _locale_' or '_locale_' or file
-NB. coders should document work where and when it is done - man makes it available
-NB.
-NB. '' lists all man_... names defined
-NB. man_jd_server=: docs for system jd system topic server
-NB. listed with blanks separating system and topics
-NB.    man'  jd  server  ' NB. same as: man'man_jd_server'
-NB.
-NB. name is searched in all locales (or just abc) and if found
-NB. the defining script is searched for the last defn line
-NB. the block of NB. lines preceding the defn line
-NB.  ignoring blank lines before the defn line
-NB. and the defn line are included in the result
-NB. 
-NB. name* searches for name...
-NB. *name searches for ...name...
-NB. * not supported for 'name_abc_'
-NB.
-NB. if name is defined in multiple scripts they are listed
-NB. if script is in ~system the search continues in base9
-NB.
-NB. man'_abc_' - shows man line for each name in abc locale
-NB. 
-NB. man file - returns all NB. blocks starting with NB.*
-NB. a following defn line with =: is included
-NB. 
-NB. base library, JHS, and others have NB. conventions
-NB. that help with pulling documention from a script
-NB. NB. block starting with NB.* indicates documentation
-NB. for extraction and possible formating
-NB. NB.* starts doc block
-NB. JHS NB.*.n ... - n selects htmln css for the text
-NB. 1 major section - 2 minor section - 3 sub section
+{{)n man
+y is '' or 'name' or 'name_abc_' or '_locale_' or file
+doc work when and where it is done - man makes it available
 
+'' lists all man_... names defined
+man_jd_server=: docs for system jd system topic server
+listed with blanks separating system and topics
+   man'  jd  server  ' NB. same as: man'man_jd_server'
+
+name searched in all locales (or just abc) and if found
+the defining script is searched for the last defn line
+return NB. {{)n block before defn and defn
+blank lines between block and defn are ignored
+
+name* searches for name...
+*name searches for ...name...
+* not supported for 'name_abc_'
+
+if name is defined in multiple scripts they are listed
+if script is in ~system the search continues in base9
+
+man'_abc_' - all names defined in abc
+
+man file - return all blocks and defns starting with 
+NB.* or {{)n man
+}}
 man=: 3 : 0
 erase'man_jpacman_' NB.! avoid 2 man defines
 man_z_=: man_jman_ NB. erase might have man_z_
@@ -95,12 +87,7 @@ if. 0~:+./'__'E. y do. '__ not allowed' return. end.
 if. 0~:+/'./\'e. y do. manscript y return. end.
 if. '_'={.y do. manfix (('nl',y)~i.4),each<y return. end.
 if. ' 'e.y do. y=. 'man_',(dltb y)rplc ' ';'_' end.
-
 r=.  getman y
-NB. remove NB.*blank and NB.blank 
-r=. <;.2 r
-b=. ;(<'NB.')=3{.each r
-r=. (b*3)}.each r
 jselect_jhs_ ;r
 )
 
@@ -165,12 +152,12 @@ if. t-: (#t){.;f do.
  dt=. {."1 dirtree p,'/*.ijs'
  dt=. dt-.<p,'/project/standalone.ijs' NB. standalone.ijs defines load_z_ etc
  for_f. dt do.
-  r=. (fread f) manx n
+  r=. f manx n
   if. -.r-:'not found' do. r break. end.
  end.
 else.
  bs=. '' NB. not script leading to base9
- r=. (fread f) manx n
+ r=. f manx n
 end.
 
 NB. man_ nouns special
@@ -202,8 +189,41 @@ t;<c
 r
 )
 
+getallman=: 3 : 0
+d=. <;.2 CR-.~fread y
+t=. '{{)n man'
+i=. ((<t)=(#t){.each d)#i.#d
+t=. 'NB.*'
+i=. /:~i,((<t)=(#t){.each d)#i.#d
+
+r=. ''
+for_n. i do.
+ n=. ;n
+ start=. ;n{d
+ p=. ''
+ if. 'NB.*'-:4{.start do.
+  p=. n}.d
+  a=. 1 i.~(<'NB.')~:3{.each p
+  b=. 3}.each a{.p
+  p=. a}.p
+ else.
+  p=. }.n}.d
+  a=. 1 i.~(2{.each p)=<'}}'
+  b=. a{.p
+  p=. }.a}.p
+ end.
+ an=. deb each p
+ p=. ((an ~: <,LF)i.1)}.p
+ r=. r,<b,{.p
+end.
+)
+
+
+{{)n
+find NB./{{)n block before name global assignment
+}}
 manx=: 4 : 0
-d=. x
+d=. LF,~CR-.~fread x
 p=. ('_'={:y){::y; ((}:y)i:'_'){.y 
 nna=. '(^|[^[:alnum:]_])'
 nnz=. '($|[^[:alnum:]_])' NB. .: removed
@@ -215,19 +235,27 @@ i=. {.{:{:b/:b NB. use the latest in the file if more than 1
 i=. i+LF=i{d
 i=. +/LF=i{.d NB. lines up to defn
 
-bdx=. <;._2 d,LF
-bd=. dltb each bdx
+bd=. <;._2 d,LF
+NB. bd=. dltb each bdx
 
 t=. i{.bd NB. lines before defn
 defn=. i{bd
 
-msk=. 0=;#each t
-bb=. +/(msk i: 0)}.msk NB. count of block of blank lines before defn
-msk=. ;(<'NB.')=3{.each (-bb)}.t
-bnb=. +/(msk i: 0)}.msk NB. count of block of NB. lines before defn
-t=. (-bb+bnb){.t
-t=. bnb{.t
-r=. t,defn
+a=. >:1 i:~ 0~:;#each dltb each t NB. ignore blank lines
+t=. a{.t
+
+tx=. dltb t
+if. '}}'-:2{.;{:tx do.
+ i=. (4{.each tx) i: <'{{)n'
+ r=. }.}:i}.t
+elseif. 'NB.'-:3{.;{:tx do.
+ i=. 1 i:~(<'NB.')~:3{.each tx
+ r=. i}.t
+ r=. (3*;(<'NB.')=3{.each r)}.each r
+elseif. do.
+ r=. a:
+end.
+r=. r,defn
 r=. r,(1~:#b)#<'warning: reporting last of ',(":#b),' defns'
 ;r,each LF
 )
@@ -235,24 +263,5 @@ r=. r,(1~:#b)#<'warning: reporting last of ',(":#b),' defns'
 doin=: 4 : '(<x)(4 : ''do__y x'')each<"0 y' NB. run sentence in each locale
 
 manscript=: 3 : 0
-r=. ''
-d=. <;.2 LF,~fread y
-bd=. dltb each d
-bdp=. 4{.each bd
-i=. 0
-while. i<#bdp do.
- i=. i+(i}.bdp) i. <'NB.*' NB. start of next doc block
- if. i=#bdp do. ;r return. end.
- t=. i}.bdp
- a=. ((3{.each t)=<'NB.')i.0 NB. include NB. block
- t=. a}.t
- b=. (1=;#each (i+a)}.bd)i. 0 NB. blank block
- n=. a{.i}.d
- c=. (<'=:')e.;:;(i+a+b){d NB. next line included if it has =:
- c=. c *. '<'~:4{;{.n 
- i=. i+a+b+c 
- if. c do. n=. n,(i-1){d end.
- r=. r,n,<LF
-end.
-;r
+;;(getallman y),each <<LF
 )

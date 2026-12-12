@@ -1,4 +1,3 @@
-var SPA= false;
 var allpages= []; // windows for all spa pages (jijx and all frame windows)
 var allwins= [];   // all windows created by jijx (some may have been closed)
 var phead= '<div id="prompt" class="log" onpaste="mypaste(event)">';
@@ -92,8 +91,6 @@ function scrollz()
  jsetcaret("prompt",1);
 }
 
-function scrollchunk(){jbyid("chunk").scrollIntoView(false);}
-
 // ajax update window with new output
 function ajax(ts)
 {
@@ -120,14 +117,14 @@ function ev_log_enter_ajax_chunk()
  {
   if(rqoffset==0) removeid("prompt"); // 1st chunk contains input line so must remove original
   rqchunk= rq.responseText.substr(rqoffset,i-rqoffset);
-  
   rqoffset= i+14; // skip <!-- chunk -->
   var n= document.createElement("div");
   removeid("chunk");
   n.innerHTML= jjsremove(rqchunk)+'<div id="chunk"></div>';
   jbyid("log").appendChild(n);
   jseval(true,rqchunk);
-  setTimeout(scrollchunk,1);
+  const myDiv = document.getElementById('log');
+  myDiv.scrollTop = myDiv.scrollHeight;
  } 
 }
 
@@ -263,12 +260,13 @@ function ev_shortcuts_click(){jdoajax([]);}
 function ev_popups_click(){jdoajax([]);}
 function ev_closing_click(){jdoajax([]);}
 
+// called by jhsflex
 function framesize(t){
+  if(0==t.length || 0==allpages.length)return;
+  let a= allpages[0].frameElement.parentNode.hasAttribute("data-flex-splitter-horizontal");
+  a= a?"width":"height";
   for(let i = 0; i < allpages.length; i++) {
-    if(0!=t.length)
-     allpages[i].frameElement.style.setProperty('flex',t[Math.min(i,t.length-1)]);
-    else
-     allpages[i].frameElement.style.setProperty('flex','auto');
+     allpages[i].frameElement.style.setProperty(a,t[Math.min(i,t.length-1)]);
   }
 }
 
@@ -306,10 +304,6 @@ function setwidth(first,rest){
 function setheight(first,rest){
   for (let i = 0; i < allpages.length; i++)
     allpages[i].frameElement.style.height= (i==0)?first:rest;
-}
-
-function termset(b){
-  SPA= b;
 }
 
 function removeelement(id){var e= jbyid(id); if(e==null) return; e.remove();}
@@ -355,8 +349,6 @@ function ev_8_shortcut(){
 
 function ev_d_shortcut(){recent();}
 function ev_jinputs_click(){ev_d_shortcut();}
-
-function ev_9_shortcut(){jlogwindow= pageopen('jijs?jwid=~temp/jlog.ijs','jijs?'+encodeURIComponent('jwid=~temp/jlog.ijs'));}
 
 function ev_jdebug_click(){pageopen('jdebug','jdebug');return false;}
 

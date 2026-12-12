@@ -71,17 +71,16 @@ so your list of input lines may be short
 click one and press enter to recall
 )
 
-0 : 0
-this session has default options:
-   jhsoption'nowrap tab row'
-   
-nowrap - long lines have horizontal scroll
-tab    - new pages are in new tabs
-row    - term page frames are in a row
+jhsshow'tab'      NB. new pages show in tab
+jhsoption'nowrap' NB. term lines wrap
 
-on a tablet or phone you might prefer:
-   jhsoption'wrap term column'
-you can recall and run the line above
+0 : 0
+on a mobile you might prefer:
+   jhsshow 'term'           NB. share term space
+   jhsoption 'wrap row'     NB. share in a row
+   jhsoption 'wrap columun' NB. share in a column
+   
+recall and run lines above as you prefer
 )
 
 jhshelp 'shortcuts'
@@ -117,10 +116,10 @@ crsum mat
 t NB. global t is not changed by crsum local use
 
 erase'crsum'
-crsum mat NB. error
+NB. you would be an error now if you ran: crsum man
 load fout NB. load script again to define crsum
 crsum mat
-crsum 'asdf' NB. error
+NB. you would get an error if you ran: crsum 'asdf'
 'reset' chart crsum mat
 
 0 : 0
@@ -133,7 +132,7 @@ hypot NB. square root of sum over squares of arg
 0 : 0
 you can also show latex or html or anything that can show in a browser
 )
-jhlatex_jhs_ '\sqrt{y_0^2 + y_1^2}'
+latex_jhs_ '\sqrt{y_0^2 + y_1^2}'
 jhtml'<div><font style="color:red;font-size:2rem;">%: +/ *: y</font></div>'
 
 names'' NB. list of defined names
@@ -155,7 +154,7 @@ try the following:
   d=: %: 5
  ☰.load - save and load the script
 )
-d
+NB. to see the value of d, run: d
 
 NB. in edit: ☰.close
 

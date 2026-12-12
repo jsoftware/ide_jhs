@@ -55,7 +55,6 @@ NB. create dissect page - y is locale of dissect caller
 pcdissect=: {{
 t=. 'dissectjhs;',c_dxywh
 p=. t jpage''[y 
-qd__=: p
 caller__p=: y
 dopsel p
 }}
@@ -167,11 +166,11 @@ codestroy''
 )
 
 qshow=: 3 : 0
-jwd'setproperty <ID> display *block' rplc'<ID>';y
+jwd'setstyle <ID> display *block' rplc'<ID>';y
 )
 
 qhide=: 3 : 0
-jwd'setproperty <ID> display *none' rplc'<ID>';y
+jwd'setstyle <ID> display *none' rplc'<ID>';y
 )
 
 ev_tip_click=: 3 : 0

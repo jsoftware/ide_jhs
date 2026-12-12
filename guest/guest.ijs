@@ -10,7 +10,7 @@ GUEST_jhs_=: 1
 
 t=.  ":each <.each 60 60 1e6%~each 0".each <;._1 ' ',}:fread'/jguest/args'
 
-tool_guest_rules_jijx_=: 0 : 0 hrplc_jhs_ 'LIMIT IDLE DULIM';t
+tool_guest_rules_jhs_=: 0 : 0 hrplc_jhs_ 'LIMIT IDLE DULIM';t
 A guest session runs JHS in your browser as front end to a J task on a linux server.
 
 A good way to learn about J. Run tutorials and experiment before you take the step of

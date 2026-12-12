@@ -385,6 +385,8 @@ PASS=:   ''          NB. 'abra' - login
 TIPX=:   ''          NB. tab title prefix - distinguish sessions
 GUEST=:  0           NB. not a guest 
 AUTO=:   1           NB. start browser (if necessary) and browse to http:/localhost:PORT/jijx
+DEFAULTSHOW=: 'tab'  NB. see jhsshow
+
 NB. jterm quit rules
 NB. 0 - server closed     - page disabled - assumes localhost server
 NB. 1 - server not closed - page disabled - cloud server user
@@ -574,12 +576,12 @@ load__'~addons/ide/jhs/utilh.ijs'
 load__'~addons/ide/jhs/form.ijs'
 load__'~addons/ide/jhs/jbase.ijs'
 load__'~addons/ide/jhs/sp.ijs'
-load__'~addons/ide/jhs/tool.ijs'
 load__'~addons/ide/jhs/d3.ijs'
 load__'~addons/ide/jhs/chart.ijs'
 load__'~addons/ide/jhs/vocabhelp.ijs'
 load__'~addons/ide/jhs/jdoc.ijs'
 load__'~addons/ide/jhs/jhelp.ijs'
+load__'~addons/ide/jhs/jlocale.ijs' NB. allow object instance
 load__'~addons/ide/jhs/extra/man.ijs'
 load__'~addons/ide/jhs/widget/jhot.ijs'
 
@@ -603,7 +605,6 @@ jev_get_jfif_=:    3 : (stub'jfif')
 jev_get_jpacman_=: 3 : (stub'jpacman')
 jev_get_jlogin_=:  3 : (stub'jlogin')
 jev_get_jfilesrc_=:3 : (stub'jfilesrc')
-jev_get_jlocale_=: 3 : (stub'jlocale')
 
 NB. simple wget with sockets - used to get google charts png
 

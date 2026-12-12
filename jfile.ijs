@@ -8,7 +8,8 @@ HBS=: 0 : 0
 jhmenu'file explorer'
 
 'menu0'  jhmenugroup ''
-'edit'     jhmenuitem 'edit'
+'refresh'  jhmenuitem 'refresh page'
+'edit'     jhmenuitem 'edit (dbl click)'
 'load'     jhmenuitem 'load'
 'rename'   jhmenuitem 'rename'
 'new'      jhmenuitem 'new'
@@ -93,7 +94,7 @@ buttons=: 3 : 0
 p=. ''
 for_i. i.#sids do.
  id=. mid,'*',>i{sids
- p=. p,sep,~id jhab i{values
+ p=. p,sep,~id jhb (i{values),(<'jhb-text'),<'+'
 end.
 )
 
@@ -394,7 +395,7 @@ fx=: 3 : 0
 s=. ;shorts_jsp_ y
 t=. jshortname y
 f=. ;(1>.10-#s)#<' '
-(('file*',jurlencode t)jhab s,f,t),jhbr
+(('file*',jurlencode t)jhb (s,f,t);'jhb-text';'+'),jhbr
 )
 
 ev_recent_click=: 3 : 0
@@ -555,6 +556,7 @@ function ev_recent_click(){jdoajax();}
 function ev_recent_click_ajax(t){jbyid('sel').innerHTML= t;}
 
 // handler must be defined - no longer defaults to jsubmit if not defined
+function ev_refresh_click(){jsubmit();}
 function ev_edit_click(){ev_files_dblclick();}
 function ev_load_click(){jsubmit();}
 function ev_copy_click(){jsubmit();}
@@ -577,8 +579,8 @@ function ev_file_click(){
 
 function ev_file_dblclick(){
   if(null!=window.frameElement){
-    var a= 'jifr-jijs?jwid='+jform.path.value;
-    var b= 'jijs?jwid='+encodeURIComponent(jform.path.value);
+    var a= 'jifr-jijs?jpagearg='+jform.path.value;
+    var b= 'jijs?jpagearg='+encodeURIComponent(jform.path.value);
     jijxwindow.newpage(a,'jifr',b);
   }else{
     var t= 'jijs?jpagearg='+jform.path.value;

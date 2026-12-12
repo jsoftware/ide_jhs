@@ -1,28 +1,53 @@
 NB. verbs/nouns for creating page forms
 coclass'jhs'
 
-NB.* id jhab text - anchor like button with dblclick
-jhab=: 4 : 0
-(x jhb (boxopen y),<'jhab') jhaddatts ' ondblclick="return jev(event)"'
+{{)n man
+html jhatt 'name="value"' NB. add/replace
+html jhatt 'name'         NB. remove name="..."
+}}
+jhatt=: 4 : 0
+'bad html'assert '<'={.x
+i=. x i.'>'
+d=. i{.x
+tail=. i}.x
+
+i=. y i.'='
+n=. ' ',i{.y
+v=. }.i}.y
+if. 0<#v do.
+ 'bad value'assert (2=+/'"'=v),'"'=0 _1{v
+end.
+ 
+i=. 1 i.~ (n,'="')E. d
+if. i<#d do.
+  d=. (i{.d),' ',(i+3+(#n)+((i+2+#n)}.d)i.'"')}.d
+end.
+
+if. #v do. (d,' ',y),tail else. d,tail end.
 )
 
-NB.* id jhb value [;class [;options ]] - button
-NB.  id jhb 'value'
-NB.  id jhb 'value';'';'='
-NB.  id jhb 'value';'myb'
-NB.  class '' is 'jhb'
-NB.  option '~' does not run j handler from default js handler
-NB.  option '=' value is already html and avoids jhfroma
+{{)n man
+id jhb value [;class [;options ]] - button
+id jhb 'value'
+id jhb 'value';'';'='
+id jhb 'value';'myb'
+class  '' is 'jhb'
+option ~ does not run j handler from default js handler
+option = value is already html and avoids jhfroma
+option + dblclick event
+class jhb-text gives text like button as in jfile
+}}
 jhb=: 4 : 0
 id=. vid x
 'value class options'=. y addd 'jhb';''
 class=. gdef class;'jhb'
-options=. voptions options
+('invalid option: ',options)assert 0=#options-.' ~=+'
 if. -.'='e.options do. value=. jhfroma value end.
 t=. '<button id="<ID>" name="<ID>" class="<CLASS>" onclick="return jev(event)">'
 t=. t hrplc 'ID VALUE CLASS';id;value;class
 t=. t,value,'</button>'
-t jhaddatts ('~'e.options)#'data-jhsnojdefault="1"'
+t=. t jhatt ('~'e.options)#'data-jhsnojdefault="1"'
+t=. t jhatt ('+'e.options)#'ondblclick="return jev(event)"'
 )
 
 NB.* <br>
@@ -36,7 +61,8 @@ x jhiframe (;x~);'';'flex:auto;'
 
 NB.* id jhchart '' - chartjs
 jhchart=: 4 : 0
-'<div id="<id>_parent" class="jhchart_parent"><canvas id="<id>"></canvas></div>'hrplc 'id';x
+id=. vid x
+'<div id="<id>_parent" class="jhchart_parent"><canvas id="<id>"></canvas></div>'hrplc 'id';id
 )
 
 NB.* id jhchk text [;check [;marks [;class [;options]]]]
@@ -54,7 +80,8 @@ class=. gdef class;'jhchk'
 marks=. gdef marks;'□▣'
 value=. (8 u: check{7 u: marks),' ',value
 t=. x jhb value;class;options
-t jhaddatts 'data-jhscheck="<CHECK>" data-jhsmarks="<MARKS>"'hrplc 'CHECK MARKS';check;marks
+t=. t jhatt 'data-jhscheck="',(":check),'"'
+t=. t jhatt 'data-jhsmarks="',marks,'"'
 )
 
 NB.* jhclose title - menu with > term pages and close
@@ -65,28 +92,6 @@ t=. t,'close'  jhmenuitem 'close';'x'
 t=. t,         jhmenugroupz''
 t=. jhdivz,~jhdiva t
 )
-
-NB.* jhdemo'' - html link to defining script
-jhdemo=: 3 : 'jhbr,jhijs y'
-
-NB.* [id] jhdiv text [;class]
-jhdiv=: 3 : 0
-'value class'=. y addd 'jhdiv'
-'<div class="',class,'" >',value,'</div>'
-:
-'value class'=. y addd 'jhdiv'
-'<div id="',x,'" class="',class,'" >',value,'</div>'
-)
-
-NB.* [id] jhdiva text - <div id...>text
-jhdiva=: 3 : 0
-''jhdiva y
-:
-'<div id="',x,'" class="jhdiv" >',y
-)
-
-NB.* jhdivz - </div>
-jhdivz=: '</div>'
 
 NB.* id jhd3_basic'' - div for d3 graphics 
 jhd3_basic=: 4 : 0
@@ -99,6 +104,54 @@ r=. r,LF,(x,'_legend')jhdiv''
 r=. r,LF,(x,'_footer')jhdiv''
 (x,'_box')jhdiv LF,r,LF
 )
+
+{{)n man
+id jhdate value
+}}
+jhdate=: 4 :0
+id=. vid x
+'<input type="date" class="jhdate" id="',id,'" value="',y,'" onchange="return jev(event)">'
+)
+
+NB.* jhdemo'title' - demo boilerplate
+jhdemo=: 3 : 0
+('' jhhn 3;y),jhbr,~jhijs''
+)
+
+{{)n man
+id jhdialog ''
+...
+jhdialogz
+}}
+jhdialog=: 4 : 0
+id=. vid x
+'<dialog id="',id,'">'
+)
+
+jhdialogz=: '</dialog>'
+
+NB.* [id] jhdiv text [;class]
+jhdiv=: 3 : 0
+'value class'=. y addd 'jhdiv'
+'<div class="',class,'" >',value,'</div>'
+:
+'value class'=. y addd 'jhdiv'
+'<div id="',x,'" class="',class,'" >',value,'</div>'
+)
+
+{{)n man
+[id] jhdiva text
+...
+jhdivz
+}}
+jhdiva=: 3 : 0
+''jhdiva y
+:
+'<div id="',x,'" class="jhdiv" >',y
+)
+
+NB.* jhdivz - </div>
+jhdivz=: jhpanecolz=: jhpanerowz=: jhpanez=: '</div>'
 
 NB.* id jhec html - contenteditable div
 jhec=: 4 : 0
@@ -124,20 +177,14 @@ jhflexa,y,jhflexz
 NB.* jhflexa - flex start - see jhflex
 jhflexa=: '</div>'
 
-NB.* jhflexz - flex end 
-jhflexz=: '<div>'
-
 NB.* start flex row
 jhflexrowa=: '<div id="jflexrow" class="jhdiv" >'
 
 NB.* end flex row
 jhflexrowz=: '</div>'
 
-NB.* id jhhidden value - <input type="hidden"....>
-jhhidden=: 4 : 0
-t=. '<input type="hidden" id="<ID>" name="<ID>" value="<VALUE>">'
-t hrplc 'ID VALUE';x;y
-)
+NB.* jhflexz - flex end 
+jhflexz=: '<div>'
 
 NB.* [id] jhh1 text - <h1>text</h1>
 jhh1=: 3 : 0
@@ -146,8 +193,14 @@ jhh1=: 3 : 0
 x jhhn 1;y
 )
 
+NB.* id jhhidden value - <input type="hidden"....>
+jhhidden=: 4 : 0
+t=. '<input type="hidden" id="<ID>" name="<ID>" value="<VALUE>">'
+t hrplc 'ID VALUE';x;y
+)
+
 NB.* [id] jhhn n;text - <hn>text</hn>
-jhhn=: 4 : 0
+jhhn=: 3 : 0
 ''jhhn y
 :
 n=. ":;{.y
@@ -156,7 +209,7 @@ b=. '</h',n,'>'
 (a,HBSX,'><TEXT>',b)hrplc 'ID CLASS TEXT';x;'jhh1';;{:y
 )
 
-NB.* jhr - deprecated - use jhline
+NB.* jhhr - deprecated - use jhline
 jhhr=: '<hr/>' NB. deprecated - use jhline
 
 NB.* [id] jhiframe src[;class[;style]]
@@ -174,14 +227,8 @@ s=. ;(-.''-:style){'';' style="',style,'" '
 NB.* jhijs'' - button for edit of defining script
 NB.  also creates the ev_jscript_click handler
 jhijs=: 3 : 0
-c=. ;coname''
-c=. '.ijs',~;(_~:_".c){c;{.copath coname''
-t=. jpathsep each 4!:3''
-s=. (>:;t i:each '/')}.each t
-p=. ;(s i: <c){t NB. get last script
-JSCRIPT=: p
 ev_jscript_click=: jhijshandler
-'jscript'jhb'edit source script'
+'jscript'jhb'edit source script if not already open'
 )
 
 NB.* id jhline '' - jhhr with an id
@@ -195,7 +242,7 @@ NB. menubar has title of title or class if title is empty
 jhmenu=: 3 : 0
 'title xtras'=. 2{.(boxopen y),<''
 c=. coname''
-if. Num_j_ e.~{.;c do. c=. ;{.copath c end.
+if. Num_j_ e.~{.;c do. c=. (;{.copath c),'-',;coname'' end.
 NB. title=. (;c),(0~:#title)#' - ',title
 title=. (0=#title){::title;c
 menuids=:   <'menu0' 
@@ -262,6 +309,59 @@ t=. '<button class="jmenuitem" <ID> ',jmon,' onclick="return menushow(''<TO>'')"
 t hrplc 'ID VALUE TO';x;(more,(jhfroma text),esc);to
 )
 
+{{)n man
+[id] jhpane ''
+pane div with html and ends with jhdivz
+id for css
+}}
+jhpane=: 3 : 0
+''jhpane y
+:
+ '<div ',(getidn x),' class="jhpane" >',y,'</div>'
+)
+
+{{)n man
+[id] jhpanea ''
+start pane div that must be closed with jhdivz
+id for css
+}}
+jhpanea=: 3 : 0
+''jhpanea y
+:
+ '<div ',(getidn x),' class="jhpane" >'
+)
+
+{{)n man
+[id] jhpanecol ''
+id for css
+}}
+jhpanecol=: 3 : 0
+''jhpanecol y
+:
+'<div ',(getidn x),' class="jhpanecol" data-flex-splitter-vertical >'
+)
+
+{{)n man
+[id] jhpanerow ''
+id for css
+}}
+jhpanerow=: 3 : 0
+''jhpanerow y
+:
+'<div ',(getidn x),' class="jhpanerow" data-flex-splitter-horizontal >'
+)
+
+{{)n man
+[id] jhpanesep ''
+id for css 
+[data-flex-splitter-horizontal] > [role="separator"]{height:100vh;width:3px;}
+}}
+jhpanesep=: 3 : 0
+''jhpanesep y
+:
+'<div ',(getidn x),' class="jhpanesep" role="separator" tabindex="1" ></div>'
+)
+
 NB.* id jhpassword '' - password text intput
 jhpassword=: 4 : 0
 id=. vid x
@@ -272,7 +372,7 @@ value=. jhfroma value NB. special jhfroma
 t=. '<input type="password" id="<ID>" name="<ID>" class="<CLASS>" ',jeditatts,'placeholder="<VALUE>" '
 t=. t,'size="<SIZE>" onkeydown="return jev(event)" >'
 t=. t hrplc 'ID CLASS VALUE SIZE';id;class;value;size
-t jhaddatts ('~'e.options)#'data-jhsnojdefault="1"'
+t jhatt ('~'e.options)#'data-jhsnojdefault="1"'
 )
 
 NB.* id jhrad text [;check [;set [;marks [;class [;options]]]]]
@@ -292,18 +392,68 @@ set=.   gdef set;'rad0'
 mark=. 8 u: check{7 u: marks
 value=. (8 u: check{7 u: marks),' ',value
 t=. x jhb value;class;options
-t=. t jhaddatts 'data-jhsset="<SET>" data-jhscheck="<CHECK>" data-jhsmarks="<MARKS>"'hrplc 'SET CHECK MARKS';set;check;marks
+t=. t jhatt 'data-jhsset="',set,'"'
+t=. t jhatt 'data-jhscheck="',(":check),'"'
+t=. t jhatt 'data-jhsmarks="',marks,'"'
 )
 
-NB.* jhref page;target;text - deprecated
-jhref=: 3 : 0
-'page target text'=. y
-t=. '<a href="<REF>?jwid=<TARGET>" target="<TARGET>" class="jhref" ><TEXT></a>'
-t hrplc 'REF TARGET TEXT';page;target;text
+{{)n man
+run in event handler to return cmds to javascript
+    jhrcmds cmds - 0 or more boxed cmds
+
+cmd [0 or more parameters] [ *data]
+
+some cmds have an id parameter to select an html element
+id is [locale+]id
+id of element or id of element in locale window 
+
+current window may be the form windowo or a widget iframe
+ in which case the respnzes is run widget parent
+jifr-iframes (term iframes) do not get the parent like widget iframes
+
+alert *text - javascript alert
+
+canvasjs id *drawcmds
+
+chartjs id *chartcmds
+
+copy *data - copy data to clipboard
+
+css *css statements - set extra css statements in document
+
+dialog id op - show/showmodal/close dialog id defined in HBS
+
+pagopen *url LF diw LF specs
+
+scrollintoview id
+
+set id *data
+  set id value property if it exists 
+  special treatment for jhrad and jhchck
+
+  set id innerHTML property if no value property
+
+show arg - getwindow(arg).focus() - dissecct
+
+urlopen *data - url LF specs - open url
+}}
+jhrcmds=: 3 : 0
+if. jsdata-:'"uninitialized"' do.
+ jsdata=: jsencode jcmds y
+else. 
+ jwdlast=: jwd y
+ jwdbuffer=: ''
+ jhrajax ({.a.),jsajaxdata=: jsencode jcmds jwdlast
+end. 
 )
 
-NB.* id jhselect texts [;size [;sel [;class [;options ]]]]
-NB.  dropdown selection box
+{{)n man
+id jhselect texts [;size [;sel [;class [;options ]]]]
+dropdown selection box
+size 1  one line dropdown
+size >1 shows all with scroll
+~ option does not call handler
+}}
 jhselect=: 4 : 0
 id=. vid x
 'first arg must be list of boxed texts'assert 2=L.{.y
@@ -318,7 +468,7 @@ for_i. i.#values do.
  t=. t,LF,opt hrplc'VALUE SELECTED';(i{values),(i=sel){'';'selected="selected"'
 end.
 t=. t,'</select>'
-t jhaddatts ('~'e.options)#'data-jhsnojdefault="1"'
+t jhatt ('~'e.options)#'data-jhsnojdefault="1"'
 )
 
 NB.* [id] jhspan text [;class]
@@ -328,27 +478,6 @@ jhspan=: 3 : 0
 :
 'value class'=. y addd 'jhspan'
 '<span id="',x,'" class="',class,'">',y,'</span>'
-)
-
-NB.* [id] jhsplits [style] - separator -- 'style="abc:123"'
-jhsplits=: 3 : 0
-''jhsplits y
-:
- '<div ',(getidn x),' role="separator" tabindex="1" ',y,'></div>'
-)
-
-NB.* [id] jhsplitv [style] - vertical - 'style="abc:123"'
-jhsplitv=: 3 : 0
-''jhsplitv y
-:
- '<div ',(getidn x),' data-flex-splitter-vertical ',y,'>'
-)
-
-NB.* [id] jhsplith [style] - horizontal - 'style="abc:123"'
-jhsplith=: 3 : 0
-''jhsplith y
-:
- '<div ',(getidn x),' data-flex-splitter-horizontal ',y,'>'
 )
 
 NB.* id jhtable '' - html table
@@ -362,43 +491,53 @@ jhtablea=: '<table>' NB. deprecated - use jhtable
 NB.* jhtablez - </table>
 jhtablez=: '</table>'
 
-NB.* id jhtext text [;cols [;class [;options ]]]
-NB.  text box
+{{)n man
+id jhtext text [;class [;options ]]
+option ~ enter does not run j handler
+option ? value is placeholder
+deprecated: text size ... - size removed if it is number
+}}
 jhtext=: 4 : 0
 id=. vid x
-'value size class options'=. y addd 10;'jhtext';''
-size=. gdef size;10
+t=. boxopen y
+if. 1<#t do. if. 2~:3!:0 ;1{t do. t=. ({.t),2}.t end. end. NB. remove size
+'value class options'=. t addd 'jhtext';''
 class=. gdef class;'jhtext'
 value=. jhfroma value
-t=. '<input type="text" id="<ID>" name="<ID>" class="<CLASS>" ',jeditatts,'value="<VALUE>" '
-t=. t,'size="<SIZE>" onkeydown="return jev(event)" >'
-t=. t hrplc 'ID CLASS VALUE SIZE';id;class;value;size
-t jhaddatts ('~'e.options)#'data-jhsnojdefault="1"'
+t=. '<input type="text" id="<ID>" name="<ID>" class="<CLASS>" ',jeditatts,' onkeydown="return jev(event)" '
+if. '?'e.options do.
+ t=. t,' placeholder="<VALUE>" >'
+else.
+ t=. t,' value="<VALUE>" >'
+end.
+t=. t hrplc 'ID CLASS VALUE';id;class;value
+t jhatt ('~'e.options)#'data-jhsnojdefault="1"'
 )
 
-NB.* jhtextarea*id jhtextarea text [;rows-3;ccols-10]
-NB.  textarea html element
-NB.* no onkeydown handler
+{{)n man
+id jhtextarea text [;class [;options ]]
+no key handler
+deprecated: text rows cols removed if numbers
+}}
 jhtextarea=: 4 : 0
-t=.   '<textarea id="<ID>" name="<ID>" class="jhtextarea" wrap="off" rows="<ROWS>" cols="<COLS>" '
-t=. t,jeditatts,'><DATA></textarea>'
-t hrplc 'ID DATA ROWS COLS';x;3{.(boxopen y),3;10
+id=. vid x
+t=. boxopen y
+if. 1<#t do. if. 2~:3!:0 ;1{t do. t=. ({.t),3}.t end. end. NB. remove rows cols
+'value class options'=. t addd 'jhtextarea';''
+class=. gdef class;'jhtextarea'
+t=.   '<textarea id="<ID>" name="<ID>" class="jhtextarea" wrap="off" ',jeditatts,' '
+if. '?'e.options do.
+ t=. t,' placeholder="<VALUE>" ></textarea>'
+else.
+ t=. t,' ><VALUE></textarea>'
+end.
+t hrplc 'ID VALUE';id;value
 )
 
 NB*  jhtable data
 NB.  y - list of boxed table row data html
 jhtr=: 3 : 0
 '<tr>','</tr>',~;(<'<td>'),each y,each<'</td>'
-)
-
-NB.* id jhurl url [;target [;text] ]
-jhurl=: 4 : 0
-t=. boxopen y
-if. 1=#t do. t=. t,<'_target' end.
-if. 2=#t do. t=. t,{.t        end.
-'page target text'=. t
-t=. '<a id="<ID>" name="<ID>" href="<REF>" target="<TARGET>" class="jhref" ><TEXT></a>'
-t hrplc 'ID REF TARGET TEXT';x;page;target;text
 )
 
 NB. jgrid - special jht for grid
@@ -425,13 +564,8 @@ t,(<:#t)}.boxopen y
 NB. validate id - id can have blank and anything else
 vid=: 3 : 0
 id=. dltb y
-NB. ('bad id: ',id)assert -.' 'e.id
+('id must be string')assert (2=3!:0 id),1=$$id
 id
-)
-
-voptions=: 3 :0
-('invalid options: ',y)assert 0=#y-.' ~='
-y
 )
 
 NB. get default - '' replaced by default
@@ -445,22 +579,14 @@ a=. vid y
 ;(-.''-:a){'';' id="A" name="A" 'rplc'A';a
 )
 
-NB.* html jhaddatts attributes
-jhaddatts=: 4 : 0
-i=. x i. '>'
-(i{.x),' ',y,i}.x
-)
-
-NB.* html jhrematts 'data-...'
-jhrematts=: 4 : 0
-'currently must be a single name  with no blanks or quotes'assert -.+/' "'e.y
-a=. ' ',y,'="'
-i=. 1 i.~a E. x
-(i{.x),(i+#a)}.x
-)
 
 NB. jhijs event handler
 jhijshandler=: 3 : 0
-t=. pageopenargs'jijs?jwid=',JSCRIPT
+c=. ;coname''
+c=. '.ijs',~;(_~:_".c){c;{.copath coname''
+t=. jpathsep each 4!:3''
+s=. (>:;t i:each '/')}.each t
+p=. ;(s i: <c){t NB. get last script
+t=. pageopenargs'jijs?jpagearg=',jshortname p
 jhrcmds'pageopen *',}:;t,each LF
 )

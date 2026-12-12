@@ -10,6 +10,18 @@ if new to the JHS interface to J
 the tour can be useful to refresh
  your memory or to get pointers
  about new features in a new release 
+
+***start phone/tablet
+easier to learn J/JHS on a larger screen
+and then move with that knowledge to mobile
+
+tabs can be awkward - share term space
+
+start your session with:
+   jhsshow 'term'     NB. share term space
+   jhsoption 'column' NB. or 'row'
+   jhsflex 50 25 25   NB. % share space
+   'jfile' jhspage ''
  
 ***start ide
 ​works ​best ​if ​popups ​allowed
@@ -24,7 +36,7 @@ ide pages from term menu
  locale - locale explorer
 
 ***start shortcuts
-browsers commander most ctrl/cmd/... shortcuts
+browsers commandeer most ctrl/cmd/... shortcuts
 
 ctrl+zxcvy - standard
 ctrl+shift+up/down arrow recall lines
@@ -57,24 +69,53 @@ getting to work as quickly as possible
 term options
    jhsoption '' NB. list options
 
-***start building your app
+***start jhspage - create page
+browser page - built from locale
+
+jhsshow sets default location for new page
+   jhsshow 'tab'         NB. tab
+   jhsshow 'term'        NB. share term space
+   jhsshow 10 10 700 700 NB. xywh - mobile may force tab
+   
+   'jfif' jhspage '' NB. find in file page
+class pages like jfif focus an already existing jfif page
+
+locale must be loaded before a page can be created
+   load'~addons/ide/jhs/demo/watch.ijs'
+   'watch' jhspage '?i.3 4'
+
+locale with ev_create defined, like watch, creates an
+object locale that it tied to the new browser page instance
+
+jhspage can override defaultshow set by jhsshow
+   'watch;10 10 600 600' jhspage '?1000'
+   
+   man'jhspage' NB. documentation
+
+***start demos - gui apps
+   NB. load locale that defines select app
+   load '~addons/ide/jhs/demo/select.ijs'
+   'select' jhspage ''
+
+run some demos and glance at the code
+
+***start gui app - building one
    jhstour'app'
   
 app appname is defined by a script that defines 
  locale appname with HBS, CSS, and event handler verbs
 
-   load'~addons/ide/jhs/app/app01.ijs' NB. define appname locale
-   'app01'jpage''
+   load'~addons/ide/jhs/demo/app01.ijs' NB. define appname locale
+   'app01' jhspage ''
 
 J locale creates page when requested from browser
-browser displays page in tab/window/iframe
-page source come from named or object (numbered) locale
+browser displays page in tab/window/term-iframe
 
 appname can also be started by: browse localhost:65001/appname
 
 browser page interacts with numbered locale that is an app instance
 
-app has 4 parts: HBS, CSS, event handlers, JS javascript code
+app has 4 parts: HBS, CSS, event handlers, optional JS javascript code
  HBS (html build sentences) defines html elements (buttons ...)
  CSS (cascading style sheet) defines how elements look
  J code defines event handlers (what a button click does)
@@ -86,8 +127,8 @@ event handler summary:
     -> ev_one_click calls jhrcmds with list of browser commands
      -> browser runs commands
 
-browser provides event data to in a dictionary accessed by getv
-J passes cmds back to browser as JSON built from jhrcmds arg
+browser provides event data to in name/values paris accessed by getv
+J passes cmds built by jhrcmdds to browser
 
 ***start debug
 <DEBUG>
@@ -98,7 +139,7 @@ examine/modify values and definitions and continue
 
 practice before you need it for real!
 start debug page from term menu or with
-   'jdebug;10 10'jpage'' NB. best if you can see term and debug
+   'jdebug;10 10'jhspage'' NB. best if you can see term and debug
 
    calendar 'a' NB. will stop on error
    y=. 0        NB. fix error
@@ -167,13 +208,13 @@ so that term and other pages can continue normally
 this complicates page code debugging
 
 tools help with page debugging - try the following:
-   'jdebug;10 10'jpage'' NB. best if you can see term and debug
+   'jdebug;10 10'jhspage'' NB. best if you can see term and debug
    load'~addons/ide/jhs/page/watch.ijs'
    dbx'stop -;dhbs 0;dcreate 0;devent 0' NB. debug stops
    debughbs_watch_ ''    NB. step thru lines that create html
    debugcreate_watch_ '' NB. step thru lines that create page
 press into to step into ev_create defn   
-   c=: 'watch;10 500'jpage'' NB. run the app
+   c=: 'watch;10 500'jhspage'' NB. run the app
    NB. click run button so we have an event to handle
    debugevent__c ''    NB. run handler under debug
 
@@ -187,33 +228,6 @@ run dissect:
 ***start debug stdlib
 <STDLIB>
 
-***start canvas
-   jhstour 'canvas'
-   
-jsc... map directly to javascript canvas commands
-   'jsc' names_jgl2_ 3
-jscfont sets GLFONT   
-jscreset/save/restore set textBaseline='top'
-
-jsx.. manage canvas buffer and provide utilities
-   'jsx' names_jgl2_ 3
-
-gl verbs are implemented with jsc verbs
-originally for j6.02 windows graphics
-helps porting gl apps (e.g. dissect)
-   'gl' names_jgl2_ 3
-
-you can mix gl and jsc commands - but keep it simple   
-
-JHSCANVAS in current locale is the canvas locale
-gl and jsc can be called in any locale
-they use JHSCANVAS to access the canvas locale
-state info (buffer/canvawidth/GLFONT/...)
-
-JHSCANVAS is set in parent locale by jhcanvas create
-
-dissect gets some special treatment
-
 ***start tool
 <TOOL>
 
@@ -226,6 +240,13 @@ ctrl+shift+i ​might ​open ​the ​dbugger ​sub ​window
 detect ​syntax ​errors ​with ​visual ​studio ​code ​(jshint ​extension)
  ​or ​install ​jshint ​in ​nodejs ​and ​run ​jshint ​cli
  ​~/.jshintrc ​- ​{"esversion": ​6,"multistr": ​true}
+
+adding alert(...) lines to the javascript can help debug
+
+in more complicated cases, use the jlog facility:
+   load'~addons/ide/jhs/extra/jlog.ijs'
+   'jlog;10 10 800 800'jhspage''
+and then add jlog(...) lines to your javascript
 
 ***start jd3
 most visualization requirements are more easily handled
@@ -247,9 +268,7 @@ securely ​access ​your ​JHS ​server ​from ​any ​device ​on ​la
 experimental unix like doc of a name
 name is tracked to a script
 and NB. lines preceding the defn are reported
-   man'jhsoption'
-   man'jhsflex'
-   man'jpage'
+   man'jhspage'
    man'man'
 
 ***start print
@@ -264,11 +283,11 @@ simple ​printing
 ***start table
 table ​(spreadsheet) ​uses ​Handsontable ​javascript ​library
 see ​www.handsontable.com ​for ​more ​info ​
- ​ ​ ​'jtable;0 ​0'jpage'n' ​[ ​n=. ​i.3 ​4
+ ​ ​ ​'jtable;0 ​0'jhspage'n' ​[ ​n=. ​i.3 ​4
 n ​immediately ​reflects ​any ​changes
 edit ​cells ​and ​add ​new ​rows/cols
 initial ​data ​was ​numeric, ​so ​non-numeric ​is ​red
- ​ ​ ​'jtable;20 ​20'jpage's' ​[ ​s=: ​2 ​2$'aa';'b';'c';'dd'
+ ​ ​ ​'jtable;20 ​20'jhspage's' ​[ ​s=: ​2 ​2$'aa';'b';'c';'dd'
 
 ***start wiki
 <WIKI>

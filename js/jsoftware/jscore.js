@@ -1,5 +1,5 @@
+var DEFAULTSHOW= 'tab' // pageopen show - set by jhsshow
 var jijxwindow;    // jijx (could be closed) or null - that led (jijx->jfile->jijs) to this window
-var jlogwindow;    // set by jjhs - ~temp/jlog.ijs logging window
 var dirty=false;
 var JASEP= '\x01';   // delimit substrings in ajax response
 var jform;         // page form
@@ -19,6 +19,8 @@ var touch= ('ontouchstart' in window)||(navigator.maxTouchPoints>0)||(navigator.
 const jmarka=     '<!-- j html output a -->';
 const jmarkz=     '<!-- j html output z -->';
 
+// oct 2026 - stopped treating leading ; as refresh and ajax
+// cleanup can be done for remove as refresh is no longer an issue
 const jmarkjsa    = '<!-- j js a --><!-- ';
 const jmarkjsz    = ' --><!-- j js z -->';
 const jmarkremove = jmarka+jmarkjsa+" "; // ; is refresh and ajax and blank is ajax only
@@ -157,7 +159,7 @@ function jhfroma(t)
   t= t.replace(/>/g,"&gt;");
   t= t.replace(/ /g,"&nbsp;");
   t= t.replace(/-/g,"&#45;");
-  t= t.replace(/\"/g,"&quot;");
+  t= t.replace(/"/g,"&quot;"); //! \ createscript stricter than url load
   return t;
 }
 
@@ -184,6 +186,7 @@ function jtfromh(d)
  if('\n'!=d[d.length-1]){d=d+"\n";}
  return d;
 }
+
 
 var JREGHFROMT=RegExp("[ \n<>&]","g");
 
@@ -383,9 +386,6 @@ function jdoajax(ids,data,sentence,async)
  }
  async= (!async)?false:async;
  sentence=sentence||jevsentence;
-
- //! alert(sentence);
-
  data=data||"";
  ids=ids||[];
  rq= newrq();
@@ -605,21 +605,10 @@ function jhrcmds(ts){
       cmd= cmd.split(' ');
 
       switch(cmd[0]){
-        case 'set' :
-          e= efromid(cmd[1]);
-          if("undefined"==typeof e.value)
-            e.innerHTML= val;
-          else
-            if(null==e.getAttribute("data-jhscheck"))
-              e.value= val;
-            else
-              jsetchk(e.id,val);
-          break; 
 
-        case 'setproperty' :
-          e= efromid(cmd[1]);
-          e.style.setProperty(cmd[2],val);
-          break;
+        case 'alert':
+           alert(val);
+           break;
 
         case 'canvasjs' :
           e= efromid(cmd[1]);
@@ -631,6 +620,10 @@ function jhrcmds(ts){
           chartjs(cmd[1],val);
           break;
 
+        case 'copy':
+           navigator.clipboard.writeText(val);
+           break;
+
         case 'css' :
           var sheet= document.getElementById('JCSS');
           if(null!=sheet) sheet.parentNode.removeChild(sheet);
@@ -641,40 +634,54 @@ function jhrcmds(ts){
             document.body.appendChild(sheet);
           }
           break;
-    
-        case 'alert':
-           alert(val);
+  
+        case 'dialog': 
+           e= efromid(cmd[1]);
+           switch(cmd[2]){
+             case 'show':      e.show(); break;
+             case 'showmodal': e.showModal(); break;
+             case 'close':     e.close(); break;
+           }
            break;
 
-         case 'copy':
-           navigator.clipboard.writeText(val);
-           break;
-
-         case 'pageopen':
+        case 'pageopen':
           // val: url LF wid LF specs - specs can contain ,
           var args= val.split('\n');
           pageopen(args[0],args[1],args[2]);
           break;
 
-          case 'urlopen':
+        case 'scrollintoview':
+           efromid(cmd[1]).scrollIntoView(true); //!
+           break;
+
+        case 'set' :
+          e= efromid(cmd[1]);
+          if("undefined"==typeof e.value)
+            e.innerHTML= val;
+          else
+            if(null==e.getAttribute("data-jhscheck"))
+              e.value= val;
+            else
+              jsetchk(e.id,val);
+          break; 
+
+          // set id color *red
+        case 'setstyle' :
+          e= efromid(cmd[1]);
+          e.style.setProperty(cmd[2],val);
+          break;
+
+        case 'show': ''
+           try{jijxwindow.getwindow(cmd[1]).focus();}catch(e){;};
+           break;
+
+        case 'urlopen':
             // val: url LF specs - specs can contain ,
             var args= val.split('\n');
             urlopen(args[0],args[1]);
             break;
   
-         case 'close':
-          try{jijxwindow.getwindow(cmd[1]).jscdo('close');}catch(e){;};
-          break;
-
-         case 'show':
-           try{jijxwindow.getwindow(cmd[1]).focus();}catch(e){;};
-           break;
-
-         case 'eval':
-            try{eval(val)}catch(e){;};
-            break;
-     
-         default: 
+        default: 
            throw new Error(cmd[0]+" is invalid command");
            break;
       }
@@ -689,10 +696,15 @@ function jhrcmds(ts){
 
 // log lines in jlog app textarea
 function jlog(text){
-  let w= jijxwindow.findwindowbyname("jlog");
-  let t= w.jbyid("jlog");
-  t.value+= "\n"+text;
-  t.scrollTop= t.scrollHeight;
+  try{
+    let w= jijxwindow.findwindowbyname("jlog");
+    if(w==null)return;
+    let t= w.jbyid("jlog");
+    t.value+= "\n"+text;
+    t.scrollTop= t.scrollHeight;
+  }catch(e){
+    ;
+  }
 }
 
 //function ifjijxwindow(){return (jijxwindow===undefined || jijxwindow==null || jijxwindow.closed) ? false:true;}
@@ -970,15 +982,7 @@ function isFrame(w){return null!=w.frameElement;}
 // isTF - true if running in term or term SPA frame
 function isTF(){return 'undefined'!=typeof(SPA) || isFrame(window);}
 
-// isSPA - true if term window and SPA default is true
-function isSPA(){
- if(!ifjijxwindow(window)) return false;
- return jijxwindow.SPA;  
-}
-
 function isdirty(){return dirty;} // default - override
-
-//function ev_dot_ctrl(){jijxrun("ev_advance_click_jijx_''");} // lab advance lab
 
 // chartjs start
 function cjs(id){return Chart.getChart(id);}
@@ -1213,9 +1217,8 @@ function jevdo()
  f= window[JEV];
  if('function'!=typeof f)
  {
-  // no JS handler defined - call J handler uness data-jhsnojdefault
-  // ! if(null==jevtarget)return true;
-  if(['click','enter','change'].includes(type)){
+  // no JS handler defined - call J handler unless data-jhsnojdefault
+  if(['click','dblclick','enter','change'].includes(type)){
     e= jbyid(id);
     if(null!=e)
     {
@@ -1263,19 +1266,15 @@ function jscdo(mid,sid,type) // click handler for mid [sid] type
 // open existing window or open it fresh
 // new window added to jijxwindow.allwins
 // returned window must not be used until the url has loaded
-// specs - term or tab or 10 10 or '' for isSPA
+// specs - term or tab or xywh  or '' for DEFAULTSHOW
 // can be used with jijxwindow null
 function pageopen(url,wid,specs){
   wid= decodeURIComponent(wid);
-
-  if(specs=='term' || isSPA() && (null==specs || specs==""))
-    return jijxwindow.newpage('jifr-'+url,'jifr',wid);
-
+  if(undefined==specs || null==specs || specs=='') specs= DEFAULTSHOW;
+  if(specs=='term') return jijxwindow.newpage('jifr-'+url,'jifr',wid);
   if(specs=='tab') specs= '';
-
   if(ifjijxwindow(window)) w= jijxwindow.findwindowbyJWID(wid); else w=null;
   if(null!=w){w.setTimeout(function(){w.focus();},25);return;}
-
   w=window.open(url,wid,specs); // pageopen
   if(null==w){alert(PUBLOCKED);return w;}
   if(ifjijxwindow(window)) jijxwindow.allwins.push(w);

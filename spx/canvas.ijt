@@ -1,7 +1,7 @@
 NB. graphics - drawing on an html canvas
 coinsert'jgl2'
-require'~addons/ide/jhs/page/canvas.ijs'
-form=: 'canvas;10 10 700 700'jpage''
+require'~addons/ide/jhs/demo/canvas.ijs'
+form=: 'canvas;10 10 700 700'jhspage''
 
 can=: can__form
 
@@ -102,7 +102,7 @@ jsxlines (40$200 0)+?40$300
 draw__can''
 
 NB. draw to selected canvas
-formx=: 'canvas;200 200 700 700'jpage''
+formx=: 'canvas;200 200 700 700'jhspage''
 
 canx=: can__formx
 drawverb__canx=: mydraw_base_

@@ -49,16 +49,16 @@ plotdef 'link';'plot';600 450    NB. link to plot
 plotdemos 50
 plotdef 'none';'plot';600 300    NB. create ~temp/plot.html
 plotdemos 25
-'plot' jhsshow '~temp/plot.html' NB. show plot in window plot
+'plot' plotshow '~temp/plot.html' NB. show plot in window plot
 plotdef 'jijx';'';400 200
 plotdemos 54
 
 NB.spxsection:jd3
 jhslinkurl'www.d3js.org' NB. link to D3 home page
-require'~addons/ide/jhs/page_js/d3.ijs' NB. create jd3 locale
-jd3'help'
-jd3'reset;type line;title My Data;legend "line one","line two","line three"'
-'jd3;10 10'jpage jd3x;?3 4$100
+require'~addons/ide/jhs/demo_js/d3.ijs' NB. create jd3 locale
+jd3_jhs_'help'
+jd3_jhs_'reset;type line;title My Data;legend "line one","line two","line three"'
+'d3;10 10'jhspage jd3x;?3 4$100
   
 NB.spxsection:gnuplot
 jhslinkurl'www.gnuplot.info'
@@ -88,11 +88,11 @@ big=:   ' size 600,400 '
 
 'd0' gpd0 term_png,small                  NB. create png file
 jhspng  'plot' gpd0 term_png,small        NB. display in session
-'plot'jhsshow 'plot' gpd0 term_png,small  NB. show in tab named plot
+'plot' showplot_jhs_ 'plot' gpd0 term_png,small  NB. show in tab named plot
 jhslink 'plot' gpd0 term_png,small        NB. link to file
 
 'd0' gpd0 term_canvas,small               NB. create html file
-'plot'jhsshow 'd2' gpd0 term_canvas,small NB. show file in tab named plot
+'plot' showplot_jhs_ 'd2' gpd0 term_canvas,small NB. show file in tab named plot
 jhslink 'd1' gpd0 term_canvas,small       NB. link to file
 NB. currently gnuplot canvas is standalone and can not be displayed in jijx
 
@@ -164,4 +164,5 @@ NB. note how reset clears state and additional commands add to state
 )
 
 NB.spxsection:webgl
-jhsget'demo/jdemo12'
+load'~addons/ide/jhs/demo_js/jdemo12.ijs'
+'jdemo12;10 10 800 800'jhspage''

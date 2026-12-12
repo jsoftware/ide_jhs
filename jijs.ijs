@@ -59,11 +59,7 @@ end.
 )
 
 jev_get=: 3 : 0
-'a b'=. getvs'jpagearg jwid'
-if.     #a do. t=. a
-elseif. #b do. t=. b
-elseif. 1  do. t=. ''
-end.
+t=. getv'jpagearg'
 create ;(0=#t){t;jnew ''
 )
 

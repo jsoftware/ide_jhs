@@ -35,32 +35,25 @@ cnt=: 0
 
 NB. click b1 -> ev_b1_click -> jhrcmds returns cmd to browser -> browser runs cmd
 ev_b1_click=: {{
-  q__=: NV
   jhrcmds 'set t1 *b1 clicked: ',":cnt=: cnt+1
 }}
 
 ev_a1_click=: {{
-  q__=: NV
   jhrcmds 'set t1 *a1 clicked: ',":cnt=: cnt+1
 }}
 
 
 ev_a2_click=: {{
-  q__=: NV
   jhrcmds 'set t1 *a2 clicked: ',":cnt=: cnt+1
 }}
 
 ev_za1_click=: {{
-  q__=: NV
   jhrcmds 'set t1 *za1 clicked: ',":cnt=: cnt+1
 }}
 
 ev_za2_click=: {{
-  q__=: NV
   jhrcmds 'set t1 *za2 clicked: ',":cnt=: cnt+1
 }}
-
-
 
 CSS=: 0 : 0
 .highlight { background-color:#ff0; }

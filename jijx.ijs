@@ -7,7 +7,7 @@ jhmenu'term';('overview'jhb'overview'),LF,'advance'jhb'advance'
 
 'menu0'      jhmenugroup ''
              jhmenulink 'jpages';'pages'
-'advance'    jhmenuitem 'advance';'a'             
+'advance'    jhmenuitem 'lab advance';'l'             
 'sp'         jhmenuitem 'projects';'p'
 'spdefault'  jhmenuitem 'project default';'o'
 'jinputs'    jhmenuitem  'inputs';'i'

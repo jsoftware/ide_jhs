@@ -12,9 +12,9 @@ jhclose'find in files'
 'mfolders' jhb '/...'
 'nameonly' jhb 'lines'
 jhbr
-'what'     jhtext '<what>';50
+'what'     jhtext '<what>';'';'?'
 jhbr
-'where'    jhtext '<where>';50
+'where'    jhtext '<where>';'';'?'
 jhbr
 
 jhflex 'area'jhdiv''
@@ -27,6 +27,7 @@ CSS=: 0 : 0
 
 CSS=: 0 : 0
 *{font-family:PC_FONTFIXED;}
+.jhtext{width: 50ch;}
 #area{PS_FLEX}
 )
 
@@ -199,7 +200,7 @@ regex
 
 jhsfixfl=: 3 : 0
 t=. jshortname y
-'<br>',('file*',jurlencode t)jhab t
+'<br>',('file*',jurlencode t)jhb t;'jhb-text';'+'
 )
 
 jhsfixtxt=: 3 : 0
@@ -243,8 +244,8 @@ function ev_find_click()
 
 function ev_file_click(){
   if(null!=window.frameElement){
-    var a= 'jifr-jijs?jwid='+decodeURIComponent(jsid.value);
-    var b= 'jijs?jwid='+(jsid.value);
+    var a= 'jifr-jijs?jpagearg='+decodeURIComponent(jsid.value);
+    var b= 'jijs?jpagearg='+(jsid.value);
     jijxwindow.newpage(a,'jifr',b);
   }else{
     var t= 'jijs?jpagearg='+jsid.value;

@@ -65,7 +65,7 @@ jhtablez
 )
 
 ev_xxx_click=: 3 : 0
-t=. pageopenargs'jijs?jwid=~temp/a.txt'
+t=. pageopenargs'jijs?jpagearg=~temp/a.txt'
 jhrcmds'pageopen *',}:;t,each','
 )
 

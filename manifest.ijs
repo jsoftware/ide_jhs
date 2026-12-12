@@ -6,13 +6,14 @@ DESCRIPTION=: 0 : 0
 JHS IDE
 )
 
-VERSION=: '1.0.459' NB. 2026 10 23 16 22 51.4031 force pacman update
+VERSION=: '1.0.459'
 
 FILES=: 0 : 0
 app/
 aws/
 config/
 demo/
+demo_js/
 guest/
 js/
 node/
@@ -33,7 +34,6 @@ favicon.ico
 form.ijs
 gl2.ijs
 gnuplot.ijs
-gpdemo.ijs
 help.txt
 history.txt
 installer.ijs
@@ -60,7 +60,6 @@ port.ijs
 readme.txt
 release.txt
 sp.ijs
-tool.ijs
 util.ijs
 utilh.ijs
 vocabhelp.ijs

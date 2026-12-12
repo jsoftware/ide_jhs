@@ -3,7 +3,7 @@ jhslinkurl'www.chartjs.org' NB. link to home page
 jcjs'reset'
 jcjs'data';>:5?20
 jcjs'labels';5 NB. a0,a1,a2,a3,a4
-jcjs'plot';10 10 600 600
+jcjs'plot';10 10 800 800
 
 jcjs'add';'options.elements.point.radius  10'
 jcjs'update'

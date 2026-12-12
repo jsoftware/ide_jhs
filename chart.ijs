@@ -1,3 +1,5 @@
+load'~addons/ide/jhs/demo_js/flexchart.ijs'
+
 coclass'jhs'
 
 jcjs_z_=: jcjs_jhs_
@@ -72,13 +74,18 @@ term can overide with jjs, for example:
 )
 
 cjscmd=: 3 : 0
-jjs 'w=window.open("","jcjs?jlocale=',(;cjsloc),'");',y,';'
+jjs 'w= findwindowbylocale("',(":;cjsloc),'");',y,';'
 )
 
 cjstutorial=: 3 : 'spx''~addons/ide/jhs/spx/chart.ijt'''
 
 cjsplot=: 3 : 0
 cjsloc=: ('jcjs;',y) jpage 'charta';cjsdata
+)
+
+
+cjsplot=: 3 : 0
+cjsloc=: ('flexchart;',y) jpage 'charta';cjsdata
 )
 
 cjsupdate=: 3 : 0
@@ -163,7 +170,7 @@ s=. cjsmatch'jtermcss'
 if. 0=+/s do. s=. '' else. s=. 9}.;s#<;._2 cjsdata end.
 
 t=. id jhchart''
-jhtml t jhaddatts'style=',s
+jhtml t jhatt'style=',s
 jcjs'labels';{:$>data
 jcjs'data';data
 d=. jurlencode jsencode jcmds 'chartjs ',id,' *',jcjs'get'

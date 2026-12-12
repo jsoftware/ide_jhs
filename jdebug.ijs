@@ -131,8 +131,8 @@ jhflex 'sel'jhdiv'<FILES>'
 )
 
 CSS=: 0 : 0
-*.jhdiv,.jhspan,.jhab,.jhac{<PS_FONTCODE>}
-*.jhac{text-decoration:none;background-color:aqua;} 
+*.jhdiv,.jhspan,.jhb-text{<PS_FONTCODE>}
+*.jhb-texx{<PS_FONTCODE>background-color:aqua;} 
 #sel{PS_FLEX}  
 )
 
@@ -155,18 +155,18 @@ i.0 0
 )
 
 NB. x is current - -1 or d2 or m3
-NB. jhab is changed to jhac for CSS aqua
+NB. jhb-text is changed to jhb-texx for CSS aqua
 buttons=: 3 : 0
 'sl mid sids values sep'=. y
 p=. ''
 ww=. 3+#":#sids
 for_i. i.#sids do.
  id=. mid,'*',' '-.~>i{sids
- a=. id jhab ww{.;i{values
+ a=. id jhb (ww{.;i{values);'jhb-text'
  a=. a,'' jhspan jhfroma_jhs_ ww}.;i{values
  if. sl-:' '-.~>i{sids do.
-  i=. 4+1 i.~'"jhab"'E.a
-  a=. 'c' i}a
+  i=. 8+1 i.~'"jhb-text"'E.a
+  a=. 'x' i}a
  end. 
  p=. p,a,sep
 end.
