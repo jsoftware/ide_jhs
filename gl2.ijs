@@ -267,7 +267,12 @@ NB. jscmeasureText: width, actualBoundingBoxLeft, actualBoundingBoxRight, actual
 jsxtextwh=: 3 : 0
 t=. node_measureText rplc '<TEXT>';y;'<FONT>';GLFONT
 t fwrite '~temp/node_measuretext'
-0".}:shell'node ',jpath'~temp/node_measuretext'
+try.
+ 0".}:shell'node ',jpath'~temp/node_measuretext'
+catch.
+ echo'jsxtextwh measuretext failed - node binary or canvas module missing'
+ 7 11 
+end.
 )
 
 NB. * xy;h;text
