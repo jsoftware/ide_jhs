@@ -27,8 +27,10 @@ manlog=: 0 : 0
    repget''    NB. getlog'' and geoupdate''
    rep''       NB. summary
    see ...     NB. seebox_jhs_ - display without boxes
-   repposts''  NB. summary of quests with post
-   repposts'~' NB. summary of guests with no posts
+   repposts''  NB. summary of snums with jdo
+   repposts'~' NB. summary of snums with no jdo
+   repurl''    NB. url summary
+   repurlall'' NB. all quest jdo sentences
    repgeo''    NB. ipdata location from ip
    repgeox''   NB. unigue geos
    replog n    NB. last n entries
@@ -127,6 +129,7 @@ t=. q i}t
 i=. <a:;getndx'ts'
 q=. i{t
 t=. (gts each 0".each q) i}t
+t=. (decode each 6{"1 t) (< a: ; 6) } t
 LOG=: t
 )
 
@@ -166,7 +169,8 @@ if. #c do.
 end.
 see ":each r
 )
-NB. report snums with or without posts
+
+NB. report snums with jdo or no jdo
 repposts=: 3 : 0
 repget''
 assert (y-:'')+.y-:'~'
@@ -177,15 +181,47 @@ r=. 0 6$''
 for_i. i.c do.
  t=. (i=snums)#i.#LOG
  h=. 5{.({.t){LOG
- url=. ,(getndx'url'){"1 t{LOG
- cnt=. +/(<'POST/jijx')=url
- n=.  +/(<'POST/jijx')~:url
- b=. ;(y-:'~'){(cnt>0);(cnt=0)*.n~:0
+ url=. 6{"1 t{LOG
+ n=. +/;+./each (<'jdo=')E.each url
+ 
+ b=. (y-:'~'){::(n>0);(n=0)
  if. b do.
-  r=. r,h,({:i{repgeo''),<":cnt
+  r=. r,h,({:i{repgeo''),<":n
  end.
 end.
 r
+)
+
+
+NB. url summary 
+repurl=: 3 :0
+repget''
+r=. ,:'url has';'sns';'records'
+r=. r,'overview';(repsnhas;rephas)'jtype=click&jmid=overview'
+r=. r,'advance';(repsnhas;rephas)'jtype=click&jmid=advance'
+r=. r,'jdo=';(repsnhas;rephas)'jdo='
+)
+
+NB. unigue lines - ignore sn 0
+repurlall=: 3 : 0
+repget''
+url=. (0~:;0".each getcol'snum')#getcol'url'
+a=.      ;+./each (<'jdo=')E.each url
+b=. a*.-.;+./each (<'jdo=jev_')E.each url
+t=. b#url
+t=. deb each 4}.each t
+t=. ~.(t i. each '&'){.each t
+;t,each LF
+)
+
+NB. y is url prefix
+repsnhas=: 3 : 0
+t=. ;+./each ((<y)E.each getcol'url')
+#;0".each ~.t#getcol'snum'
+)
+
+rephas=: 3 : 0
++/;+./each ((<y)E.each getcol'url')
 )
 
 repsnum=: 3 : 0
@@ -207,11 +243,8 @@ y rplc ,t,.d
 repsn=: 3 : 0
 repget''
 t=. repsnum y
-b=. |:t
-t=. |:(decode each 6{b) 6} b
 t=. see 0 1 6{"1 t#~(6{"1 t)~:<'POST/jijx'
 t=. (;' ',~each y{repgeo''),LF,t
-t rplc'%20';' ' NB. cheap jurldecode
 )
 
 reptype=: 3 : 0

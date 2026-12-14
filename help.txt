@@ -11,13 +11,16 @@ the tour can be useful to refresh
  your memory or to get pointers
  about new features in a new release 
 
-***start phone/tablet
+***start mobile
 easier to learn J/JHS on a larger screen
 and then move with that knowledge to mobile
 
+consider device options that J more space
+'hide toolbar' or 'hide distracting item'
+
 tabs can be awkward - share term space
 
-start your session with:
+start session with:
    jhsshow 'term'     NB. share term space
    jhsoption 'column' NB. or 'row'
    jhsflex 50 25 25   NB. % share space
